@@ -3735,8 +3735,11 @@ Description:
   snp shape render reads only the snp-shape block, never the frontmatter. It
   prints the ## Derived heading and the marker line with the block's hash, then
   the mermaid breadboard, one statechart per place with ui_states and the
-  stories x options matrix. Labels are encoded: letters, digits, space and
-  .,;_-/+=? are kept, and any other character is written #<decimal>;.
+  stories x options matrix. After the matrix comes ### Surface: one a2ui fence
+  of A2UI v1.0 createSurface JSON lines in the sinopia:docs/v1 catalog, the
+  surface shape and then one surface option-<id> per option, built from the
+  block only. Labels are encoded: letters, digits, space and .,;_-/+=? are kept,
+  and any other character is written #<decimal>;.
   The block needs only breadboard-schema to pass: run snp shape lint to see the
   other layers. The command makes no network call, runs no command and writes
   nothing, so put its output in the document by hand. To print the chosen option
@@ -3748,15 +3751,27 @@ Arguments:
 Output:
   The ## Derived section on stdout, ending in one newline: the ## Derived
   heading and the marker line with the block's hash, then the mermaid
-  breadboard, the statecharts and the stories x options matrix.
+  breadboard, the statecharts, the stories x options matrix and the ### Surface
+  fence.
+  stderr gets one summary line: snp shape render: surface <n> surfaces · <c>
+  components · <b> bytes (+<p>% over the rest of the section), where <b> is the
+  size of the ### Surface part and <p> its size as a share of the rest of the
+  section, rounded.
   Exit 0 means the section was printed.
 
 Errors and exit codes:
   refused (exit 1)
       The file has no snp-shape block (snp shape render: <path> has no snp-shape
       block), or the block does not pass breadboard-schema (run snp shape lint
-      <path>), or snp hit an internal error (snp shape render: internal error;
-      please report it). stdout gets nothing.
+      <path>), or an option's surface cannot be built (snp shape render: option
+      <id>: <finding>), or a surface breaks a size gate: a line over 64 KiB,
+      more than 16 surfaces, more than 2,000 components in one surface, more
+      than 200 places or 400 transitions in one surface, depth over 16, or the
+      fence over 160 KiB (snp shape render: surface too large: <surface id>
+      <measure> over <cap>, where <measure> is surfaces, components, places,
+      transitions, depth, line bytes or fence bytes), or snp hit an internal
+      error (snp shape render: internal error; please report it). stdout gets
+      nothing.
   usage error (exit 2)
       No path, more than one path, any flag (-- included), a path that is not
       absolute, or a file snp cannot read, that is not a regular file, or that
